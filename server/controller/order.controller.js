@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import stripe from "../config/stripe.js";
 import { sendEmail } from "../services/email.service.js";
 import { createNotification } from "../services/notification.service.js";
+import { getFrontendUrl } from "../utils/frontendUrl.js";
 
 const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
@@ -188,6 +189,7 @@ export const createOrder = async (req, res) => {
         });
       }
 
+      const frontendUrl = getFrontendUrl();
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
 
@@ -208,9 +210,9 @@ export const createOrder = async (req, res) => {
           quantity: item.quantity,
         })),
 
-        success_url: `${process.env.FRONTEND_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
+        success_url: `${frontendUrl}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
 
-        cancel_url: `${process.env.FRONTEND_URL}/payment-cancelled?order_id=${order._id}`,
+        cancel_url: `${frontendUrl}/payment-cancelled?order_id=${order._id}`,
 
         metadata: {
           orderId: order._id.toString(),
